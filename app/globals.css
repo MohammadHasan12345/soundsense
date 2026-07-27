@@ -1,0 +1,224 @@
+@import "tailwindcss";
+
+/*
+ * SoundSense is a dark, quiet interface on purpose. During a live
+ * conversation the screen should be almost entirely empty — the absence of
+ * alerts is the signal that your hearing is coping. Amber is reserved
+ * exclusively for "this word is at risk"; nothing else in the app uses it.
+ *
+ * Motion follows one rule: it earns its place or it doesn't ship. Entrances
+ * use a strong ease-out so they feel immediate, everything stays under 300ms
+ * except the deliberately slower alert card, and anything a user triggers
+ * dozens of times a session isn't animated at all.
+ */
+
+:root {
+  --background: #08090b;
+  --foreground: #e9ebee;
+
+  --panel: #101216;
+  --panel-raised: #171a1f;
+  --border: #23272e;
+  --border-strong: #333942;
+
+  --muted: #99a1ab;
+  --muted-dim: #6b737d;
+
+  --risk: #f5a524;
+  --risk-strong: #ff8f3c;
+  --risk-dim: #6b4a12;
+
+  --safe: #58c69a;
+
+  /* The built-in CSS easings are too weak to feel intentional. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
+  --color-panel-raised: var(--panel-raised);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-muted: var(--muted);
+  --color-muted-dim: var(--muted-dim);
+  --color-risk: var(--risk);
+  --color-risk-strong: var(--risk-strong);
+  --color-risk-dim: var(--risk-dim);
+  --color-safe: var(--safe);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--risk-dim);
+  color: #fff;
+}
+
+/* Focus rings stay obvious — this is an accessibility app. */
+:focus-visible {
+  outline: 2px solid var(--risk);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Press feedback                                                      */
+/*                                                                     */
+/* Every pressable thing scales down a touch. It's the cheapest way to */
+/* make an interface feel like it heard you.                           */
+/* ------------------------------------------------------------------ */
+
+button,
+a[data-pressable] {
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease,
+    opacity 150ms ease;
+}
+
+button:active,
+a[data-pressable]:active {
+  transform: scale(0.975);
+}
+
+/* Touch devices fire hover on tap, so gate lift effects behind a real pointer. */
+@media (hover: hover) and (pointer: fine) {
+  [data-lift]:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Motion                                                              */
+/* ------------------------------------------------------------------ */
+
+@keyframes ss-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes ss-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(20px) scale(0.97);
+  }
+}
+
+@keyframes ss-fade-out {
+  to {
+    opacity: 0;
+    transform: translateX(12px) scale(0.98);
+  }
+}
+
+@keyframes ss-pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes ss-breathe {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes ss-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/*
+ * Landing-page entrance. Seen once per visit, so a little choreography is
+ * affordable — and the stagger reads as the page assembling rather than
+ * flashing into place. `both` keeps the pre-animation state applied so
+ * nothing pops.
+ */
+.ss-rise {
+  animation: ss-rise 520ms var(--ease-out) both;
+  animation-delay: var(--ss-delay, 0ms);
+}
+
+.ss-slide-in {
+  animation: ss-slide-in 280ms var(--ease-out) both;
+}
+
+/* Exit is faster than entry — the system responding, not the user deciding. */
+.ss-fade-out {
+  animation: ss-fade-out 200ms ease forwards;
+}
+
+.ss-pulse-ring {
+  animation: ss-pulse-ring 2s var(--ease-out) infinite;
+}
+
+.ss-breathe {
+  animation: ss-breathe 3.2s ease-in-out infinite;
+}
+
+.ss-draw {
+  stroke-dasharray: 1;
+  animation: ss-draw 1.1s var(--ease-in-out) both;
+  animation-delay: 240ms;
+}
+
+/*
+ * Reduced motion means fewer and gentler animations, not none — opacity still
+ * carries meaning, so keep the fades and drop everything that moves.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .ss-rise,
+  .ss-slide-in {
+    animation: none;
+  }
+
+  .ss-pulse-ring,
+  .ss-draw {
+    animation: none;
+    opacity: 0.5;
+  }
+
+  .ss-breathe {
+    animation: ss-breathe 4s ease-in-out infinite;
+  }
+
+  button:active,
+  a[data-pressable]:active,
+  [data-lift]:hover {
+    transform: none;
+  }
+}
